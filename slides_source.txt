@@ -1,0 +1,565 @@
+% =====================================================================
+% Group 2 Final Year Project Proposal (CSC 3118). LaTeX, IEEE-style numbered references.
+% Single file: the bibliography is inside this file (no .bib needed).
+% Needs beside it: logo.png, fig_conceptual.png, fig_arch.png
+% Compile (twice): pdflatex main.tex
+% BEFORE SUBMISSION, search for "VERIFY" (yellow in the PDF) and fix each one.
+% Read the part of every cited source that you rely on; every reference here supports a specific claim.
+% =====================================================================
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage[a4paper,margin=2.54cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{array,tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{soul}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[nottoc]{tocbibind}
+\usepackage[hidelinks]{hyperref}
+\setstretch{1.2}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlist{itemsep=1pt,topsep=3pt}
+\sethlcolor{yellow}
+\newcommand{\verify}[1]{\hl{#1}}
+\emergencystretch=3em
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\-\do\.\do\_\do\?\do\=\do\&\do\%}\makeatother
+\Urlmuskip=0mu plus 1mu
+\setcounter{tocdepth}{2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\titleformat{\chapter}[display]{\centering\bfseries\Large}{\MakeUppercase\chaptertitlename\ \thechapter}{0.4em}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{16pt}
+\titleformat{\section}{\bfseries\large}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\bfseries\itshape\normalsize}{\thesubsection}{0.6em}{}
+\begin{document}
+\pagenumbering{gobble}
+\begin{titlepage}
+\centering
+\includegraphics[width=0.5\linewidth]{logo.png}\\[1em]
+{\bfseries COLLEGE OF COMPUTING AND INFORMATION SCIENCES\par}
+\vspace{1.5em}
+{\bfseries\Large AN ASYNCHRONOUS BLOCKCHAIN MIDDLEWARE PLUG-IN FOR MITIGATING INSIDER FRAUD IN EXISTING UGANDAN SACCO DATABASES\par}
+\vspace{1.5em}
+{\bfseries By\par GROUP 2\par}
+\vspace{1.5em}
+{\bfseries DEPARTMENT OF COMPUTER SCIENCE\\ SCHOOL OF COMPUTING AND INFORMATICS TECHNOLOGY\par}
+\vspace{1.5em}
+A Project Proposal Submitted to the School of Computing and Informatics Technology for the Study Leading to a Project Report in Partial Fulfilment of the Requirements for the Award of the Degree of Bachelor of Science in Computer Science of Makerere University
+\vspace{1.5em}
+
+{\bfseries Supervisor\par}
+Dr. Kalenzi Cornelius\\
+School of Computing and Informatics Technology, Makerere University\\
+\verify{[VERIFY supervisor email]}, ++256-414-540-628
+\vspace{1.5em}
+
+December 2026
+\end{titlepage}
+\pagenumbering{roman}
+\chapter*{Group Membership}
+\begin{center}\begin{tabular}{|c|l|l|p{3.4cm}|}
+\hline \textbf{SNo} & \textbf{Names} & \textbf{Registration Number} & \textbf{Signature} \\ \hline
+1 & MUKISA COLLIN MAYENDE & 24/U/24247/PS & \\[1.2em] \hline
+2 & MUHANGUZI ADAM RIYADH & 24/U/16980/PS & \\[1.2em] \hline
+3 & AINEBYONA AUDREY & 24/U/13411/PS & \\[1.2em] \hline
+4 & EBAJU EDWARD & 24/U/23929/PS & \\[1.2em] \hline
+\end{tabular}\end{center}
+\textbf{Declaration.} We confirm that this proposal is our own work, that all sources are acknowledged, and that it complies with Makerere University's academic integrity requirements. Any AI-assisted drafting or editing has been disclosed as the department requires \verify{[VERIFY the department's disclosure rule]}.
+
+\vspace{2em}
+\chapter*{Supervisor's Approval}
+This page is reserved for the supervisor's approval of the proposal for submission to the Department of Computer Science, Makerere University.
+
+\vspace{1.5em}
+\begin{center}\textbf{Dr. Kalenzi Cornelius}\\ Department of Computer Science, School of Computing and Informatics Technology\\ Makerere University\end{center}
+\vspace{2em}
+Signature: \rule{7cm}{0.4pt}\qquad Date: \rule{4cm}{0.4pt}
+\clearpage
+\tableofcontents
+\listoftables
+\listoffigures
+\clearpage
+\chapter*{Acronyms and Abbreviations}
+\addcontentsline{toc}{chapter}{Acronyms and Abbreviations}
+\begin{tabular}{@{}p{3cm}p{11cm}@{}}
+API & Application Programming Interface\\
+CDC & Change data capture\\
+DPPA & Data Protection and Privacy Act, 2019\\
+HMAC & Hash-based Message Authentication Code\\
+QBFT & Quorum Byzantine Fault Tolerant consensus\\
+SACCO & Savings and Credit Cooperative Organisation\\
+SUS & System Usability Scale\\
+UMRA & Uganda Microfinance Regulatory Authority\\
+B0, B1, B2 & Anchoring backends: signed log, witness log, Besu QBFT\\
+\end{tabular}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Most digitised Ugandan SACCOs keep transactions and audit trails in a single database that administrators or vendors can edit, so an insider can change a record and its audit entry together and fraud can run for months before members notice. This project will design, build and evaluate an asynchronous middleware plug-in that sits beside existing SACCO software. Each transaction is committed through an API gateway that assigns a sequence number, creates a salted SHA-256 commitment in a hash chain and returns a signed receipt without delaying the SACCO. Commitments and signed heartbeat records are batched into Merkle trees and anchored through an interface with three backends: a single-operator signed log, a witness-signed log and a private Hyperledger Besu QBFT network. A reconciliation engine flags modified, deleted, unanchored and silent records, a behavioural anomaly detector ranks officer activity for audit, and members verify receipts by QR code or by SMS code.
+
+The claim is deliberately narrow: the plug-in makes post-commit modification, deletion, bypass and omission detectable and gives risk signals for fabrication at the source; it does not prove that an entry was true or prevent fraud. The study follows Design Science Research. Evaluation uses an attack catalogue frozen before implementation, an independent red team, a comparison of the three anchoring backends, anomaly detection on held-out injected fraud schemes against rule baselines, and tests of latency, forgery, code guessing and usability.
+
+\textbf{Keywords:} SACCO, insider fraud, tamper evidence, Merkle tree, permissioned blockchain, anomaly detection.
+\clearpage
+\pagenumbering{arabic}
+
+%%%%%%%%%%%%%%%%%%%% CHAPTER 1 %%%%%%%%%%%%%%%%%%%%
+\chapter{Introduction}
+\section{Background of the Study}
+This study asks how members and overseers of Ugandan SACCOs can tell when the digital records of their money have been silently changed, without replacing the software the SACCO already uses. SACCOs are member-owned institutions that mobilise savings and lend to members poorly served by commercial banks, and their reach is growing: the FinScope Uganda 2023 survey found that the share of Ugandans saving through SACCOs rose from 5\% in 2018 to 15\% in 2023~\cite{oketch}, and about 16\% of adults, roughly 3.9 million people, borrow through them~\cite{nakaweesi}. SACCOs are regulated under the Tier 4 Microfinance Institutions and Money Lenders Act, 2016~\cite{act2016}, so members depend heavily on each SACCO's own records and controls.
+
+Many SACCOs have digitised using cloud products such as SaccoSys~\cite{saccosys}. Such systems place an application in front of a single relational database, with the audit trail stored on the same server as the records it describes, so a person with administrative access can change a record and its audit entry together.
+
+Insider fraud is a documented consequence. Occupational frauds run a median of 12 months before detection, and weak internal controls were the primary factor in 32\% of cases~\cite{acfe}; SACCO fraud by staff and board members is enabled by weak controls and over-reliance on trust~\cite{ampumuza}. At Bufumira SACCO in Kalangala, the accountant and manager forged signatures and issued fake receipts before disappearing with UGX 137 million~\cite{ssemugenyi}, and in 2026 more than 800 members of a Kampala traders' SACCO were reported to have lost about UGX 3 billion~\cite{waswa} \verify{[VERIFY the exact figure in the article]}.
+
+These cases show two kinds of failure. In the first, records are altered, deleted or never entered after the event, or a receipt is forged. In the second, a false record is created at the source, such as a fictitious loan. Hash chains and Merkle trees are well-established tamper-evidence techniques~\cite{crosby,merkle} and address the first kind; they have not been packaged for SACCOs to adopt without replacing their software, and they do not address the second. This study treats the two separately.
+
+\section{Problem Statement}
+Most digitised Ugandan SACCOs keep transactions and their audit trail in a single database that administrators or vendors can edit, so insiders can alter records and audit entries together without independent detection, and the change can stay hidden until members try to withdraw~\cite{acfe,ampumuza,waswa}. About 3.9 million Ugandan adults borrow through SACCOs~\cite{nakaweesi}, and reported losses reach UGX 137 million at one SACCO and about UGX 3 billion at another~\cite{ssemugenyi,waswa}. Existing tamper-evident approaches require migrating the database engine, rely on a single operator, or ignore members with feature phones (Table~\ref{tab:related}), and none addresses records withheld from the log or fabricated at the source. This project addresses the absence of a low-cost, engine-agnostic plug-in that places evidence outside the SACCO's control, detects post-commit modification, deletion, bypass and omission, flags suspicious officer behaviour, and lets members verify their own transactions.
+
+\section{Objectives}
+\subsection{Main Objective}
+To design, develop and evaluate an asynchronous middleware plug-in that makes post-commit tampering, bypass and omission in existing Ugandan SACCO databases detectable by parties independent of the SACCO's administrators, flags suspicious officer behaviour, and lets members verify their own transactions.
+
+\subsection{Specific Objectives}
+\begin{enumerate}
+\item To establish, by week 2, the functional, security and regulatory requirements for the plug-in and a frozen catalogue of at least 14 insider attacks, through a field study of SACCOs, software vendors and regulators in Kampala, Wakiso and Mukono.
+\item To design, by week 6, the plug-in architecture (commitment and heartbeat scheme, anchoring interface with three backends, reconciliation, behavioural anomaly scoring and dual-channel member verification) so that each catalogue attack maps to a detecting mechanism or a stated residual risk.
+\item To implement, by week 11, a prototype on an open-source core-banking system and a second database engine, verified by at least 40 automated tests covering the commit, anchor, reconcile and verify path.
+\item To evaluate, by week 15, attack detection and time to detection, the three anchoring backends, anomaly detection against rule baselines, latency, forgery and code-guessing resistance, and usability, reporting missed attacks as well as detected ones.
+\end{enumerate}
+
+\section{Scope}\label{sec:scope}
+\textbf{Content scope.} The study covers post-commit tamper evidence, detection of bypass and omission, member verification by QR and SMS, and behavioural anomaly scoring on the metadata the plug-in receives. Transaction types in scope are deposits, withdrawals, loan disbursements and repayments, fees, and reversals or amendments of these.
+
+\textbf{Geographical and time scope.} Field data will be collected in Kampala, Wakiso and Mukono districts. The prototype will be developed and evaluated over the 15-week project period of Semester I, 2026/2027.
+
+\textbf{Depth, sample and methodology.} The depth is that of a working prototype evaluated in a controlled setting. The field study uses a purposive sample of 30 SACCO staff from 15 SACCOs, 3 to 4 software vendors and 4 to 5 regulator officers, a convenience sample of 100 members, and a usability test with 10 to 15 members. The methodology is Design Science Research with mixed methods (Chapter~\ref{ch:method}).
+
+\textbf{Delimitations.} The study does not prove that a transaction was true when entered; prevent fraud (it detects); replace SACCO software; process payments; deploy to production or secure real validator hosting by UMRA or the Ministry of Trade, Industry and Cooperatives (validators are simulated on separate virtual machines); assess legal admissibility; or evaluate on real SACCO data unless a SACCO consents to a read-only pilot.
+
+\section{Significance}
+\begin{itemize}
+\item \textbf{SACCO members} can confirm on a smartphone or basic phone that their transactions are recorded and unaltered, independent of staff.
+\item \textbf{Boards, managers and auditors} receive early alerts when records change or go silent, and risk scores that focus limited audit effort.
+\item \textbf{Regulators} gain evidence that does not depend on a SACCO's administrators.
+\item \textbf{Software vendors} can add tamper evidence with one API call per transaction or database-level capture.
+\item \textbf{Researchers} gain a reusable attack catalogue, a comparison of three anchoring designs under low-resource conditions, and a behavioural-detection experiment with a stealth analysis.
+\end{itemize}
+\textbf{Has such work been done before?} The literature in Chapter~\ref{ch:lit} contains SACCO systems with internal audit trails, tamper-evident logs and ledger databases that are not packaged for SACCOs, and no reviewed work combines external anchoring, omission detection and member verification for SACCOs. The group's search of the Makerere dissertation repository must be completed and its result stated here, with the search terms used and how any related project differs \verify{[VERIFY]}.
+
+\section{Research Questions}
+\begin{enumerate}
+\item What workflows, fraud schemes, integration constraints and regulatory requirements must a tamper-evidence plug-in for Ugandan SACCOs satisfy?
+\item How can a middleware architecture make records in an existing SACCO database tamper-evident, and detect omission and bypass, without slowing the SACCO system or placing personal data on a ledger?
+\item What does a multi-party blockchain anchor add, in guarantees and cost, compared with a signed log and a witness-signed log?
+\item How well can behavioural anomaly detection flag fraud that cryptographic evidence cannot prove, compared with simple threshold rules?
+\item How accurately, efficiently, securely and usably does the prototype detect attacks and support member verification?
+\end{enumerate}
+
+\section{Fraud Classes and Overview of the Proposed Solution}\label{sec:contrib}
+The problem is not uniform across fraud types. Table~\ref{tab:fraud} states, for each class, what the design can and cannot guarantee.
+\begin{table}[htbp]
+\caption{Fraud classes, mechanism and strength of guarantee}\label{tab:fraud}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|l|Y|Y|Y|}\hline
+\textbf{Class} & \textbf{Description} & \textbf{Mechanism} & \textbf{Guarantee}\\\hline
+F1 & A committed record is later modified or deleted & Recomputed commitment no longer matches the anchored root; hash-chain gap & Strong, under the assumptions in Section~\ref{sec:threat}\\\hline
+F2 & A row is inserted without passing through the plug-in & Row has no commitment (UNANCHORED) & Strong if database-level capture is deployed\\\hline
+F3 & Transactions are withheld from the plug-in, or capture is disabled & Gateway-assigned sequence, anchored heartbeats, high-water-mark comparison & Strong for silence longer than one epoch; none for one record withheld from both plug-in and database\\\hline
+F4 & A false record is created at the source (fictitious loan, ghost member) & Member receipts; behavioural anomaly detection & Probabilistic only\\\hline
+F5 & A receipt is forged or altered & Ed25519 signature and Merkle proof checked against the anchored root & Strong\\\hline
+\end{tabularx}
+\end{table}
+
+The central claim is therefore narrow: the plug-in aims to make F1, F2, F3 and F5 detectable by a party that does not trust the SACCO's administrators, and offers evidence and risk signals for F4. It has three mechanisms. \textbf{Commitment and anchoring:} the gateway assigns a per-tenant sequence number, builds a salted SHA-256 commitment in a hash chain, returns a signed receipt at once, and batches commitments and signed heartbeats into Merkle trees whose roots go to one of three interchangeable backends (B0 signed log, B1 witness log, B2 Hyperledger Besu QBFT). \textbf{Reconciliation and behavioural monitoring:} a reconciliation engine compares the database with the anchored record, and an anomaly detector scores officer behaviour. \textbf{Member verification:} a signed QR code for smartphones and a six-character SMS code for feature phones.
+
+\textbf{Contributions.} (C1) A threat-model-driven design that detects post-commit modification, deletion, bypass and omission in an unmodified SACCO system. (C2) A comparison of three anchoring backends on one attack catalogue, testing whether a blockchain is justified. (C3) A dual-channel verification scheme with the feature-phone trust gap stated and measured. (C4) A behavioural anomaly layer evaluated on held-out injected fraud schemes.
+
+%%%%%%%%%%%%%%%%%%%% CHAPTER 2 %%%%%%%%%%%%%%%%%%%%
+\chapter{Literature Review}\label{ch:lit}
+\section{Introduction}
+This chapter reviews the SACCO setting, insider fraud, existing SACCO software, tamper-evident techniques and anchoring, anomaly detection and member verification, and ends with the gaps this project addresses.
+
+\section{SACCOs, Regulation and Insider Fraud}
+SACCO saving and borrowing grew quickly between 2018 and 2023~\cite{oketch,nakaweesi}, and UMRA supervises Tier 4 institutions~\cite{act2016}. The Data Protection and Privacy Act, 2019 governs members' personal data~\cite{dppa}; because personal data cannot be corrected or erased once written to an immutable ledger, the design anchors only Merkle roots, batch identifiers and sequence ranges.
+
+Occupational frauds are found mostly through tips rather than controls and are commonly concealed by creating or altering documents, including electronic files~\cite{acfe}. This separates concealment by altered records, a tamper-evidence problem, from fabrication at the source, a detection problem. A review of SACCO fraud found that research focuses on detection after the fact and that SACCOs lack trustworthy transaction data~\cite{ampumuza}. Ugandan cases such as forged signatures and fake receipts at Bufumira SACCO~\cite{ssemugenyi} suggest that receipts members can verify cryptographically would remove one route for concealment.
+
+\section{Existing SACCO Systems}
+Cloud SACCO products such as SaccoSys, which offers SMS, USSD and an audit trail~\cite{saccosys}, and open-source microfinance platforms such as Apache Fineract~\cite{fineract} rely on one database whose administrators hold full write access, with the audit trail in the same trust domain. They protect against ordinary users, not privileged insiders. Student SACCO systems in the Makerere repository follow the same pattern \verify{[VERIFY: list the specific projects found in the repository search]}.
+
+\section{Tamper-Evident Techniques and Anchoring}
+Crosby and Wallach~\cite{crosby} made logs tamper-evident with history trees and compact proofs, and Merkle trees prove that an item belongs to a large set with a short proof~\cite{merkle}. Certificate Transparency~\cite{laurie} is a close precedent for an append-only log checked by independent monitors and witnesses without a blockchain; it is therefore the baseline a blockchain must beat. Ledger databases such as LedgerDB~\cite{yang} build tamper evidence into the engine but require migrating to that engine and keep the digest with one operator.
+
+Permissioned blockchains restrict participation to known organisations. Hyperledger Besu implements QBFT, which gives immediate finality and tolerates $f$ faulty validators among at least $3f+1$, so four validators tolerate one~\cite{besu}.
+
+\section{Anomaly Detection and Member Verification}
+Isolation Forest isolates outliers using random partitions and needs no labelled fraud~\cite{liu}, which suits a setting where labelled SACCO fraud data does not exist; unsupervised detectors can raise false alerts on legitimate bursts, so the study compares it with transparent rules. For feature phones, the HOTP idea truncates an HMAC to a short code and relies on limiting attempts~\cite{krawczyk,mraihi}; the same idea gives a short code tied to one transaction. Usability is measured with the System Usability Scale, where 68 is the usual benchmark~\cite{brooke}.
+
+\section{Summary of Related Work and Gaps}
+\begin{table}[htbp]
+\caption{Related systems, their gaps and how this project fits}\label{tab:related}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|Y|Y|Y|}\hline
+\textbf{System / study} & \textbf{Gap} & \textbf{How this project fits}\\\hline
+SaccoSys~\cite{saccosys}, Apache Fineract~\cite{fineract} & Single database; audit trail in the same trust domain; no member verification & External anchored record beside unmodified software\\\hline
+Secure logs~\cite{crosby} & Single notary; no member verification & Compares single notary, witnessed log and Besu\\\hline
+Certificate Transparency~\cite{laurie} & Built for certificates, not financial records & Used as the non-blockchain baseline (B1)\\\hline
+Ledger databases, e.g.\ LedgerDB~\cite{yang} & Forces engine migration; one operator holds the digest & Engine-agnostic plug-in\\\hline
+SACCO fraud research~\cite{ampumuza} & Assumes the data is trustworthy & Supplies tamper-evident data and a behavioural risk layer\\\hline
+Isolation Forest~\cite{liu} & Not tested on SACCO officer behaviour & Compared with threshold rules at a fixed alert budget\\\hline
+\end{tabularx}
+\end{table}
+Tamper-evidence building blocks are mature, but they are delivered as database replacements, single-operator services or prototypes without end-user verification. This study does not claim a new cryptographic primitive; its contributions are C1 to C4 (Section~\ref{sec:contrib}).
+
+\section{Conceptual Framework}
+Figure~\ref{fig:concept} shows the process: transactions in the existing system are committed and receipted by the gateway, roots are anchored outside the SACCO's control, reconciliation and anomaly scoring produce alerts and risk rankings, and members verify receipts. Evaluation checks each stage.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_conceptual.png}
+\caption{Conceptual framework of the proposed plug-in}\label{fig:concept}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%% CHAPTER 3 %%%%%%%%%%%%%%%%%%%%
+\chapter{Research Methodology}\label{ch:method}
+\section{Research Design}\label{sec:design}
+The study follows the Design Science Research Methodology~\cite{hevner,peffers} with a mixed-methods approach: field data to establish requirements and fraud-scheme parameters, and experiments to evaluate the prototype. The evaluation protocol for each component is frozen before that component is built, so the test is not tuned to the system.
+\begin{table}[htbp]
+\caption{Design science activities mapped to the objectives}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|l|Y|c|}\hline
+\textbf{Activity} & \textbf{What will be done} & \textbf{Obj.}\\\hline
+Problem and requirements & Literature review, field study, attack catalogue, threat model (Sections~\ref{sec:gather}--\ref{sec:threat}) & 1\\\hline
+Design & Architecture, commitments, anchoring, anomaly layer, verification (Sections~\ref{sec:arch}--\ref{sec:verify}) & 2\\\hline
+Development & Two-week sprints with Python, Redis, PostgreSQL, Hyperledger Besu, Solidity, Flutter and an SMS sandbox, on Apache Fineract and a second database engine (Section~\ref{sec:impl}) & 3\\\hline
+Evaluation & Red team, backend comparison, anomaly experiments, load tests, forgery and usability tests (Section~\ref{sec:eval}) & 4\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Requirements Gathering (Objective 1)}\label{sec:gather}
+Purposive sampling is used for staff, vendors and regulators, who have the specific knowledge needed, and convenience sampling for members.
+\begin{table}[htbp]
+\caption{Planned sample and methods}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|Y|l|l|Y|}\hline
+\textbf{Category} & \textbf{Sample} & \textbf{Sampling} & \textbf{Method}\\\hline
+SACCO managers, accountants, internal auditors & 30 from 15 SACCOs & Purposive & Questionnaire, short interview\\\hline
+Software vendors & 3--4 & Purposive & Semi-structured interview\\\hline
+UMRA, Ministry and apex-body officers & 4--5 & Purposive & Key informant interview\\\hline
+SACCO members & 100 & Convenience & Short questionnaire\\\hline
+\end{tabularx}
+\end{table}
+The field study must produce three things: (1) workflow and schema facts (database engines, who holds credentials, whether vendors can add an outbox or read-only replication); (2) parameter ranges for the simulator (daily volumes, working hours, share of back-dated entries and reversals), never individual records; and (3) fraud schemes and their signatures, recorded at scheme level without naming people or institutions. Instruments are in Appendix~\ref{app:instr} and are pre-tested with two SACCOs outside the sample. Quantitative data are analysed descriptively in Python and interviews thematically. If fewer than three regulator or vendor interviews are secured, requirements are drawn from regulations, vendor documentation and the staff and member data, and the limitation is reported. These samples support descriptive requirements, not generalisation.
+
+\section{Requirements and Threat Model}\label{sec:threat}
+\begin{table}[htbp]
+\caption{Initial requirements (to be confirmed with field data)}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|l|Y|}\hline
+FR1 & Register each SACCO as an isolated tenant with its own credentials and keys.\\\hline
+FR2 & Accept a signed commit request and return a receipt ID, signed QR payload and verification code.\\\hline
+FR3 & Assign a gateway-side sequence number, compute a salted commitment and link it to the tenant's hash chain.\\\hline
+FR4 & Batch commitments and signed heartbeats into Merkle trees and anchor each root through the anchoring interface.\\\hline
+FR5 & Reconcile the database against anchored commitments and classify records VALID, AMENDED, MODIFIED, DELETED, UNANCHORED or PENDING.\\\hline
+FR6 & Raise a SILENT alert if no commit or heartbeat arrives from a tenant within two epochs.\\\hline
+FR7 & Treat authorised amendments as new linked versions, not in-place edits.\\\hline
+FR8 & Score officer activity with the anomaly detector and rank risk on the dashboard.\\\hline
+FR9 & Let members verify by QR (smartphone) or SMS code (feature phone).\\\hline
+NFR1 & Added latency: 95th percentile at most 50 ms at 100 requests per second, gateway on the same network as the SACCO host, 1 KB payloads, 4-vCPU machine (hardware stated in the report).\\\hline
+NFR2 & Anchoring within 15 s of batch close; tampering flagged within one reconciliation cycle (default 5 minutes, incremental; full sweep nightly).\\\hline
+NFR3 & No names, phone numbers, account numbers or amounts on a shared ledger (DPPA~\cite{dppa}).\\\hline
+NFR4 & Anchoring continues with one of four validators offline; mean SUS score at least 68.\\\hline
+\end{tabularx}
+\end{table}
+The main adversary is a privileged insider with read and write access to the SACCO database, application and logs. Further capabilities considered: disabling or bypassing the adapter, reading the plug-in's off-chain store, and one compromised validator. Assumptions: at most one of four validators is faulty; the plug-in operator is a different organisation from the SACCO; tenant signing keys are outside the SACCO's reach; and the insider cannot compromise a member's phone.
+\begin{table}[htbp]
+\caption{Threats, controls and residual risk}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|Y|Y|Y|}\hline
+\textbf{Threat} & \textbf{Control} & \textbf{Residual risk}\\\hline
+Edit or delete a committed row (F1) & Recomputed commitment fails against the anchored root; chain gap & None if committed and anchored\\\hline
+Insert a row bypassing the plug-in (F2) & No commitment, so UNANCHORED & Needs database-level capture\\\hline
+Stop sending or disable the adapter (F3) & Gateway sequence, heartbeats, SILENT alert & One record withheld from both plug-in and database is invisible\\\hline
+Fabricated entry through the legitimate path (F4) & Member receipt checks; anomaly detection & Cannot be proven; a careful insider can stay below thresholds\\\hline
+Alter the plug-in's off-chain store & Anchored roots cannot be rewritten; altered leaf fails its proof & Operator can withhold proofs (availability)\\\hline
+Forged receipt (F5) & Ed25519 signature; proof against anchored root & None for the smartphone channel\\\hline
+Guess SMS codes & Random receipt IDs, content-bound codes, throttles & Feature-phone channel trusts the plug-in operator\\\hline
+One validator compromised & QBFT tolerates one in four & Two compromised validators defeat history\\\hline
+Operator colludes with an insider & Witness backend, independent validators & Collusion with a quorum is out of scope\\\hline
+Back-dating & Chain order and block time bound creation time from above & Time before commit rests on the SACCO clock\\\hline
+\end{tabularx}
+\end{table}
+
+\section{System Architecture (Objective 2)}\label{sec:arch}
+The plug-in is layered and event-driven (Figure~\ref{fig:arch}). Layer 1 is the existing SACCO system, unchanged except for a small capture component. A fast synchronous ingestion path is separated from a slower asynchronous anchoring path, which is what lets the plug-in add tamper evidence without slowing the SACCO.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.76\linewidth]{fig_arch.png}
+\caption{Layered architecture of the proposed plug-in}\label{fig:arch}
+\end{figure}
+
+\textbf{Layer 1, tenant integration.} Two capture modes can be combined. \emph{Application mode:} an SDK call or outbox reader sends a minimal pseudonymous payload (tenant, reference, type, amount, pseudonymous account and officer references, entry and business timestamps, idempotency key). \emph{Database mode:} change data capture from the replication log reads inserts, updates and deletes however they were made, with read-only credentials; it is the only mode that catches F2. An outbox with idempotency keys gives at-least-once delivery, so the plug-in never blocks the SACCO, and a read-only replica serves reconciliation.
+
+\textbf{Layer 2, secure ingestion.} The gateway exposes \texttt{POST /v1/commit}. It checks the tenant's API key and an HMAC request signature over TLS~1.3~\cite{krawczyk}, canonicalises the payload, assigns the sequence number, computes the salted leaf, extends the chain, and returns an Ed25519-signed QR payload and a six-character code. Chain extension is serial per tenant, so each tenant has a single writer; the response is returned once the queue append is durable, and persistence is asynchronous.
+
+\textbf{Layer 3, asynchronous processing.} Redis Streams decouple ingestion from anchoring. The anchor worker closes a batch every $T$ seconds or $N$ items, builds a Merkle tree and submits the root. The reconciliation engine recomputes commitments from the replica and compares them with stored and anchored values; the anomaly detector scores officer activity; the alert service notifies officials.
+
+\textbf{Layer 4, data and anchoring.} PostgreSQL holds tenants, commitments, chain values, proofs, codes and alerts. The anchoring interface has three backends: \textbf{B0}, an operator-signed append-only log (the baseline); \textbf{B1}, roots cosigned by independent witnesses in the style of Certificate Transparency~\cite{laurie}; and \textbf{B2}, a Hyperledger Besu QBFT network of four validators, intended for separate institutions and simulated on separate virtual machines, with a write-once AnchorRegistry smart contract and a read-only RPC node.
+
+\textbf{Layer 5, verification and presentation.} The verification API serves proofs but is treated as untrusted because the app checks every proof against the anchored root. The SMS service handles feature-phone codes with rate limiting; the Flutter app serves smartphones; the dashboard shows anchoring status, reconciliation results, risk scores and alerts.
+
+\textbf{Data flow.} A teller saves a transaction as usual; the adapter or CDC sends the payload to the gateway; the gateway commits it and returns the receipt; the anchor worker anchors a Merkle batch and stores each proof; reconciliation recomputes commitments from the replica and alerts on MODIFIED, DELETED, UNANCHORED or SILENT; the anomaly detector updates risk rankings; and a member verifies by SMS code or by the app, which checks the proof against the anchored root.
+\begin{table}[htbp]
+\caption{Major algorithms and data structures}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|Y|Y|Y|}\hline
+\textbf{Algorithm / structure} & \textbf{Purpose} & \textbf{Cost}\\\hline
+Salted SHA-256 commitment & Bind a transaction without revealing it & $O(|tx|)$ per leaf\\\hline
+Hash chain & Expose deletion or reordering & $O(1)$ per append\\\hline
+Merkle tree, domain-separated nodes~\cite{merkle} & One root for many leaves; inclusion proofs & Build $O(n)$; proof $O(\log n)$\\\hline
+HMAC-SHA256, Ed25519 & Authenticate requests; derive salts and codes; sign receipts & Constant per message\\\hline
+Redis Streams, outbox with idempotency keys & Durable queue; at-least-once delivery without duplicates & $O(1)$\\\hline
+QBFT consensus~\cite{besu} & Immediate-finality agreement on anchored roots & $O(v^2)$ messages, $v=4$\\\hline
+Incremental reconciliation & Compare database with anchored record & $O(\text{changed rows})$; nightly $O(N)$\\\hline
+Isolation Forest~\cite{liu} & Unsupervised scoring of officer-day features & Train $O(t\psi\log\psi)$; score $O(t\log\psi)$\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Commitment, Heartbeats, Amendments and Privacy}\label{sec:commit}
+\textbf{Commitment.} For the $i$-th transaction of a tenant,
+\[
+\mathrm{leaf}_i=\mathrm{SHA256}(\mathrm{canon}(tx_i)\,\Vert\,\mathrm{salt}_i),\qquad
+\mathrm{chain}_i=\mathrm{SHA256}(\mathrm{chain}_{i-1}\,\Vert\,\mathrm{leaf}_i\,\Vert\,\mathrm{seq}_i),
+\]
+where $\mathrm{seq}_i$ is assigned by the gateway, not the SACCO. The salt stops anyone guessing a transaction from its commitment, the chain exposes deletions as gaps, and Merkle batching lets one anchoring operation cover many commitments while each stays individually provable. Interior nodes use a domain-separation prefix so they cannot be passed off as leaves.
+
+\textbf{Salt custody.} Salts are derived as $\mathrm{HMAC}(K_{salt},\text{tenant}\,\Vert\,\mathrm{seq}_i)$ truncated to 128 bits, with $K_{salt}$ held in a key vault and never in the application database, so a database leak reveals no salts. A salt is released only inside the member's own signed receipt. The SACCO holds no key that can create receipts.
+
+\textbf{Heartbeats (omission detection).} Every epoch (default 60 s) the gateway signs a heartbeat per tenant with the epoch number, latest chain value and sequence high-water mark, and includes it in the Merkle batch even when no transactions occurred. A tenant whose database keeps changing while its high-water mark stalls shows a growing gap, and a tenant whose capture is disabled raises SILENT after two epochs. The heartbeat is gateway-generated, so the SACCO cannot fake it.
+
+\textbf{Authorised amendments.} Corrections go through the gateway as a new transaction of type \emph{amend} that references the original leaf, so legitimate corrections are not mistaken for fraud and history stays visible. Reconciliation reports VALID, AMENDED (matches an authorised later version), MODIFIED (differs from every anchored version), DELETED, UNANCHORED, PENDING or SILENT. The false-positive rate on legitimate amendments, reversals and schema migrations is measured. Incremental reconciliation checks only rows changed since the last cycle, with a full sweep nightly.
+
+\textbf{Privacy.} Only Merkle roots, batch identifiers and sequence ranges go onto a shared ledger~\cite{dppa}. Pseudonymous references use a per-tenant keyed hash; because whoever holds the key can reverse it, the operator's role and retention rules are documented (Section~\ref{sec:ethics}).
+
+\section{Behavioural Anomaly Detection (AI and Machine Learning)}\label{sec:anomaly}
+\textbf{Purpose.} F4 cannot be proven cryptographically, but its signatures often show in officer behaviour. The layer scores that behaviour and ranks officers and accounts for auditors; it supports audit effort and accuses no one.
+
+\textbf{Features} (per officer per day, from metadata only; Appendix~\ref{app:features}): counts of creates, amendments and reversals; share of after-hours entries; mean gap between entry and business timestamps; share of round-number amounts; share of disbursements to young accounts; reversal-to-create ratio; entropy of accounts touched; deviation from the officer's own 30-day baseline.
+
+\textbf{Models compared:} fixed-threshold rules set from field ranges; a robust z-score on the officer's history; and Isolation Forest~\cite{liu}.
+
+\textbf{Data and limits.} No labelled SACCO fraud data exists. The study generates synthetic transaction streams with a documented generator whose parameters come from the field study, then injects schemes from the catalogue (fictitious loans, ghost members, lapping, after-hours skimming, fake-receipt runs). Results measure the ability to detect injected signatures, not real-world prevalence or accuracy.
+
+\textbf{Avoiding a circular result.} Schemes are split into tuning and held-out schemes and the final score uses held-out ones only; generator code and parameters are fixed before any model runs; a stealth experiment limits each feature to a fraction of the threshold and reports how detection falls; and normal behaviour includes legitimate busy periods such as month-end. \textbf{Metrics:} recall and precision at a fixed alert budget (for example five alerts per officer-month), area under the precision-recall curve, days to first alert, and the stealth curve. If the detector does not beat the rules at the same alert budget, that is reported as a finding.
+
+\section{Dual-Channel Member Verification}\label{sec:verify}
+\textbf{Smartphone.} The receipt QR carries the tenant, receipt ID, canonical fields, salt and the gateway's Ed25519 signature. The app verifies the signature, recomputes the leaf, fetches the proof and checks it against the anchored root, so neither a dishonest SACCO nor a compromised verification API can make an altered transaction look valid.
+
+\textbf{Feature phone.} Receipt IDs are random 64-bit values, not sequential. The code is the first six Crockford Base32 characters of $\mathrm{HMAC\text{-}SHA256}(K_{tenant},\text{receipt ID}\,\Vert\,\text{canonical fields})$ in the style of HOTP~\cite{mraihi}, giving $32^6\approx1.07\times10^9$ values and binding the code to the printed content. The service accepts a code only from the phone number registered at commit time, locks a receipt after three consecutive failures, and also throttles per sending number and globally, so one attacker cannot grind on a receipt or lock out every member; a recovery path (visiting the SACCO counter) is documented. This channel trusts the plug-in operator, though not the SACCO; the reply includes the batch ID and a leaf-hash prefix so an auditor or a smartphone user can cross-check, and the size of this trust gap is reported.
+
+\section{Implementation and Scope Priorities}\label{sec:impl}
+The prototype is built on Apache Fineract~\cite{fineract} as the existing SACCO system \verify{[VERIFY version and supported databases]}, plus a small second application on a different database engine to support the engine-agnostic claim; this avoids a self-written simulator that could be accused of being designed to fit the plug-in. Development uses two-week sprints, version control, unit and integration tests. \textbf{Must:} gateway, commitments, chain and heartbeats; Merkle batching; anchoring interface with B0 and B2; reconciliation with six statuses; Fineract integration; web dashboard; Flutter verifier; anomaly detector with rules and Isolation Forest; attack catalogue and red team. \textbf{Should:} B1 witness backend, SMS channel on a gateway sandbox, database-mode CDC, second database engine. \textbf{Could:} autoencoder, real-data pilot. If the schedule slips, Could and then Should items are cut and the cut is reported. The mapping to the department's expected components is: app = Flutter verifier; website = auditor dashboard; AI and machine learning = anomaly layer; blockchain = backend B2.
+
+\section{Evaluation Design (Objective 4)}\label{sec:eval}
+Each step below is written down before the component it tests is built, and negative results are reported.
+
+\textbf{Attack catalogue and independent red team.} Before implementation the group freezes a catalogue of attacks (Appendix~\ref{app:attacks}), each with the attacker capability, fraud class, expected detecting mechanism and expected status. At least three classmates outside the group act as a red team, given the catalogue, the capability list (database administrator access, the plug-in's source code, no validator keys) and about three hours; they may add attacks. Each attack is recorded as detected, detected late, missed or blocked, with time to detection (target: within one reconciliation cycle). A missed attack is a finding, and the report states what the design does not defend.
+
+\textbf{Backend comparison (RQ3).} The same attacks run against B0, B1 and B2 with the attacker capability realistic for each. Under a compromised operator B0 is expected to fail, B1 to survive if most witnesses are honest, and B2 to survive if at most one validator is faulty. Setup effort, time to anchor, throughput and operational burden are reported, and the conclusion states what the blockchain adds over B1 and whether that justifies its complexity. Governance (who would run validators or witnesses) is reported as a precondition.
+
+\textbf{Detection and false positives.} Each attack runs many times (for example 100 randomised runs per class); detection rate and time are reported. False positives are measured on benign workloads with legitimate amendments, reversals, month-end bursts and a schema migration, per 1,000 transactions. Proposed targets (for example at least 99\% of attacks A1--A4 detected within one cycle) are acceptance thresholds, not results.
+
+\textbf{Anomaly detection.} Leave-one-scheme-out evaluation, comparison with the rules at a fixed alert budget, the stealth curve, and intervals from repeated runs with different seeds.
+
+\textbf{Performance.} k6 load tests of the commit endpoint at 25, 50, 100 and 200 requests per second with 1 KB payloads on stated hardware, reporting median, 95th and 99th percentile added latency; behaviour during a gateway outage; anchoring latency per backend; reconciliation time for $10^5$ and $10^6$ rows; and loss of one validator.
+
+\textbf{Forgery and code guessing.} Every field of a QR payload is altered in turn and rejection is expected. For SMS codes, guessing is simulated from one and many numbers, and the report gives the attempts allowed before lockout, the success probability (bounded by attempts divided by $32^6$) and the lockout effect on a member.
+
+\textbf{Usability.} A test with 10 to 15 members uses the System Usability Scale~\cite{brooke} (benchmark 68) and task completion for scanning a receipt, interpreting VALID and NOT VALID, and verifying by SMS. Participants are a convenience sample and results are formative.
+
+\section{Ethical Considerations}\label{sec:ethics}
+Research clearance and a supervisor's letter will be obtained before fieldwork; participation is voluntary with informed consent (Appendix~\ref{app:notes}). Respondents are not asked to name people or institutions involved in fraud, and fraud experience is recorded only at scheme level and anonymised. The prototype uses synthetic data; any real data in a stretch pilot needs written SACCO consent, read-only access, pseudonymisation and deletion at project end. Personal data stay off the ledger. Because the operator can reverse its own pseudonyms, its role and retention rules are documented. Behavioural risk scores are audit leads, not findings of wrongdoing, and staff are told that monitoring exists.
+
+\section{Validity, Limitations and Risks}
+Internal validity is protected by freezing the attack catalogue and generator before implementation, an independent red team, identical attacks across backends, and reporting missed attacks. External validity is limited: one open-source host plus one small application, synthetic data based on field ranges, simulated validators, and small samples. The main limitation is that the system makes silent post-commit change detectable and gives risk signals for fabrication; it does not prove truth or prevent fraud.
+\begin{table}[htbp]
+\caption{Risks and mitigation}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|Y|Y|}\hline
+Regulators or vendors do not respond & Fall back to documents and staff data; report the limitation\\\hline
+Fineract integration takes too long & Start in week 3; keep a minimal second application as fallback\\\hline
+Besu network instability & Pin versions; script network creation; B0 and B1 as fallbacks\\\hline
+Anomaly detector does not beat the rules & Report it as a finding; the cryptographic contribution stands\\\hline
+Red team finds a serious design hole & Fix, rerun, report both runs and the residual risk\\\hline
+Research clearance is delayed & Apply in week 1; start technical work that needs no participants\\\hline
+\end{tabularx}
+\end{table}
+
+\section{Resources, Budget and Time Frame}
+The project uses the group's laptops, open-source software, student-tier virtual machines and an SMS sandbox. The budget is in Appendix~\ref{app:budget} and the 15-week work plan in Appendix~\ref{app:plan}.
+
+\clearpage
+\renewcommand{\bibname}{References}
+\begin{thebibliography}{99}
+\bibitem{oketch} M. L. Oketch, ``60\% of Ugandans are saving, says 2023 FinScope report,'' \emph{Daily Monitor}, Apr. 12, 2024. [Online]. Available: \url{https://www.monitor.co.ug/uganda/business/finance/60-of-ugandans-are-saving-says-2023-finscope-report-4587790}
+
+\bibitem{nakaweesi} D. Nakaweesi, ``Ugandans now borrowing more from mobile money, Saccos,'' \emph{Daily Monitor}, Apr. 17, 2024. [Online]. Available: \url{https://www.monitor.co.ug/uganda/business/finance/ugandans-now-borrowing-more-from-mobile-money-saccos-4593130}
+
+\bibitem{act2016} Republic of Uganda, ``The Tier 4 Microfinance Institutions and Money Lenders Act, 2016,'' Act No.~13 of 2016.
+
+\bibitem{saccosys} SaccoSys, ``SaccoSys: Cloud-based SACCO management software.'' [Online]. Available: \url{https://saccosys.com/} (accessed Oct. 2, 2026).
+
+\bibitem{acfe} Association of Certified Fraud Examiners, ``Occupational fraud 2024: A report to the nations,'' 2024. [Online]. Available: \url{https://legacy.acfe.com/report-to-the-nations/2024/}
+
+\bibitem{ampumuza} D. Ampumuza, C. Katushabe, and M. Tamale, ``A systematic review and future directions for AI-driven detection of fraud patterns in SACCO transactions,'' \emph{Front. Artif. Intell.}, vol. 8, Art. no. 1690482, doi: 10.3389/frai.2025.1690482. \verify{[VERIFY year: the article number and DOI carry 2025]}
+
+\bibitem{ssemugenyi} S. Ssemugenyi and A. Ssenkabirwa, ``Kalangala village Sacco members lose millions to scams,'' \emph{Daily Monitor}, Aug. 31, 2021. [Online]. Available: \url{https://www.monitor.co.ug/uganda/news/national/kalangala-village-sacco-members-lose-millions-to-scams-3532382}
+
+\bibitem{waswa} S. Waswa, ``Man vanishes with Shs3 billion from Kampala traders' SACCO,'' \emph{Pulse Uganda}, Mar. 28, 2026. [Online]. Available: \url{https://www.pulse.ug/story/man-vanishes-with-shs-3-billion-from-kampala-traders-sacco-2026032720230586366}
+
+\bibitem{crosby} S. A. Crosby and D. S. Wallach, ``Efficient data structures for tamper-evident logging,'' in \emph{Proc. 18th USENIX Security Symp.}, 2009, pp. 317--334.
+
+\bibitem{merkle} R. C. Merkle, ``A digital signature based on a conventional encryption function,'' in \emph{Advances in Cryptology---CRYPTO '87}, C. Pomerance, Ed. Berlin, Germany: Springer, 1988, pp. 369--378.
+
+\bibitem{dppa} Republic of Uganda, ``The Data Protection and Privacy Act, 2019,'' Act No.~9 of 2019.
+
+\bibitem{fineract} Apache Software Foundation, ``Apache Fineract.'' [Online]. Available: \url{https://fineract.apache.org/} (accessed \verify{[add date]}).
+
+\bibitem{laurie} B. Laurie, A. Langley, and E. Kasper, ``Certificate Transparency,'' IETF, RFC 6962, 2013.
+
+\bibitem{yang} X. Yang \emph{et al.}, ``LedgerDB: A centralized ledger database for universal audit and verification,'' \emph{Proc. VLDB Endow.}, vol. 13, no. 12, pp. 3138--3151, 2020.
+
+\bibitem{besu} Besu, ``QBFT consensus protocol,'' Besu documentation. [Online]. Available: \verify{[add URL of the Besu QBFT page]} (accessed \verify{[add date]}).
+
+\bibitem{liu} F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in \emph{Proc. 8th IEEE Int. Conf. Data Mining}, 2008, pp. 413--422.
+
+\bibitem{krawczyk} H. Krawczyk, M. Bellare, and R. Canetti, ``HMAC: Keyed-hashing for message authentication,'' IETF, RFC 2104, 1997.
+
+\bibitem{mraihi} D. M'Raihi \emph{et al.}, ``HOTP: An HMAC-based one-time password algorithm,'' IETF, RFC 4226, 2005.
+
+\bibitem{brooke} J. Brooke, ``SUS: A `quick and dirty' usability scale,'' in \emph{Usability Evaluation in Industry}, P. W. Jordan \emph{et al.}, Eds. London, U.K.: Taylor \& Francis, 1996, pp. 189--194.
+
+\bibitem{hevner} A. R. Hevner, S. T. March, J. Park, and S. Ram, ``Design science in information systems research,'' \emph{MIS Quart.}, vol. 28, no. 1, pp. 75--105, 2004.
+
+\bibitem{peffers} K. Peffers, T. Tuunanen, M. A. Rothenberger, and S. Chatterjee, ``A design science research methodology for information systems research,'' \emph{J. Manage. Inf. Syst.}, vol. 24, no. 3, pp. 45--77, 2007.
+\end{thebibliography}
+
+
+%%%%%%%%%%%%%%%%%%%% APPENDICES %%%%%%%%%%%%%%%%%%%%
+\appendix
+\chapter{Budget}\label{app:budget}
+Planning estimates in Uganda shillings (UGX); replace with real quotes before submission.
+\begin{table}[htbp]
+\caption{Indicative budget}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|Y|r|r|r|}\hline
+\textbf{Item} & \textbf{Units} & \textbf{Rate} & \textbf{Total}\\\hline
+Internet and data bundles (months) & 4 & 25,000 & 100,000\\\hline
+Field transport (trips) & 8 & 30,000 & 240,000\\\hline
+Questionnaire printing (copies) & 150 & 1,000 & 150,000\\\hline
+Virtual machines (VM-months) & 15 & 12,000 & 180,000\\\hline
+SMS sandbox and test credits & 1 & 50,000 & 50,000\\\hline
+Usability session refreshments (participants) & 15 & 10,000 & 150,000\\\hline
+Printing and binding & 4 & 20,000 & 80,000\\\hline
+\textbf{Subtotal} & & & \textbf{950,000}\\\hline
+Contingency (10\%) & & & 95,000\\\hline
+\textbf{Total} & & & \textbf{1,045,000}\\\hline
+\end{tabularx}
+\end{table}
+
+\chapter{Work Plan (Time Frame)}\label{app:plan}
+\begin{table}[htbp]
+\caption{15-week work plan}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|l|Y|Y|}\hline
+\textbf{Weeks} & \textbf{Activity} & \textbf{Milestone}\\\hline
+1--2 & Clearance; fieldwork; freeze attack catalogue and generator parameters & Requirements, catalogue, test plan\\\hline
+3--4 & Fineract set-up; gateway, commitments, chain, heartbeats, outbox & Commit path end to end\\\hline
+5--6 & Merkle batching; anchoring interface; B0 and B2 on four VMs & Roots anchored and verified\\\hline
+7--8 & Reconciliation (six statuses), CDC, amendments, SILENT alert & Attacks A1--A7 detected in development\\\hline
+9--10 & Anomaly detector and simulator; Flutter app; dashboard & Risk ranking; receipts verified\\\hline
+11 & SMS channel; B1 witness backend & Feature-phone verification\\\hline
+12--13 & Red team; backend comparison; performance and forgery tests & Evaluation data\\\hline
+14--15 & Usability test; analysis; final report and defence & Final report\\\hline
+\end{tabularx}
+\end{table}
+
+\chapter{Explanatory Notes}\label{app:notes}
+\textbf{Documents to attach before fieldwork:} introduction letter from the School; research clearance required by the department; signed consent forms; letters of intent from any institution willing to host a validator or witness, if obtained. \textbf{Field sites:} SACCOs in Kampala, Wakiso and Mukono, vendor offices and regulator offices; names to be added once secured \verify{[VERIFY]}.
+
+\textbf{Consent statement.} We are students of the Department of Computer Science, Makerere University, studying how SACCO records can be made harder to change without detection. Taking part is voluntary and you may stop at any time without consequence. We will not ask you to name any person or institution involved in fraud. Your answers will be anonymised, stored securely, used only for this study and deleted at its end. Name or code: \rule{3cm}{0.4pt}\quad Signature: \rule{3cm}{0.4pt}\quad Date: \rule{2.5cm}{0.4pt}
+
+\chapter{Research Instruments}\label{app:instr}
+All instruments begin with the consent statement and ask for no names, account numbers or specific institutional cases. Likert items use 1 (strongly disagree) to 5 (strongly agree).
+
+\textbf{Staff questionnaire (managers, accountants, internal auditors).}
+\begin{enumerate}
+\item Role; years in role; approximate number of members; software in use; database engine if known.
+\item Who can edit or delete records directly in the database (SACCO staff, vendor, both, do not know)? Is every change logged, and can an administrator remove the log entry?
+\item Average daily transactions and working hours; how mistakes are corrected (edit in place, reversal entry); how often entries are back-dated; share of monthly entries that are reversals.
+\item Which controls exist (separation of duties, dual approval, internal or external audit, member statements)?
+\item Have you seen or heard of altered records, missing transactions, fake receipts, fictitious loans or ghost members (yes, no, prefer not to say)? How long before detection, and how detected?
+\item Likert: an independent record kept outside the SACCO would increase members' trust; I would act on an alert that a record changed or the system went silent; monitoring of staff entry patterns for audit is acceptable; our vendor could add one call per transaction; a one-second added delay is acceptable.
+\item Open: what would stop your SACCO from using such a tool?
+\end{enumerate}
+
+\textbf{Member questionnaire.}
+\begin{enumerate}
+\item Age group; phone type (feature phone, smartphone, none); SMS and mobile-money use.
+\item Do you receive and keep a receipt for each transaction? Has your balance ever differed from your own records, and how was it resolved?
+\item Likert: I trust my SACCO's records. Would you scan a QR code on a receipt? Would you send an SMS code to check a transaction, and pay for the SMS?
+\item Preferred message language; open: what would make you trust a verification message?
+\end{enumerate}
+
+\textbf{Vendor interview guide.} (1) Database engines and hosting used by clients. (2) Is there an API, webhook, outbox table or read-only replication? (3) Could you add one signed call per transaction or give read-only credentials? (4) What added delay would clients accept? (5) How are corrections and audit logs handled, and who can change them? (6) What would make integration unattractive?
+
+\textbf{Regulator and apex-body interview guide.} (1) What evidence do inspectors rely on and how is it obtained? (2) What are your concerns under the DPPA about ledger use? (3) Would your institution host a validator or witness, and under what conditions? (4) Which alerts would you act on, and how fast? (5) What would you need to see before accepting such a tool as supporting evidence?
+
+\textbf{Usability tasks.} Scan a receipt and read the result; explain what NOT VALID means and what to do next; verify by SMS; judge a receipt whose content was altered. Then the ten-item System Usability Scale~\cite{brooke} and two open questions (what was confusing, what would you change).
+
+\chapter{Attack Catalogue (frozen before implementation)}\label{app:attacks}
+\begin{table}[htbp]
+\caption{Attack catalogue}
+\small\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|Y|l|Y|}\hline
+\textbf{ID} & \textbf{Attack} & \textbf{Class} & \textbf{Expected detection}\\\hline
+A1 & Edit the amount of a committed row & F1 & MODIFIED at reconciliation\\\hline
+A2 & Delete a committed row & F1 & DELETED; chain gap\\\hline
+A3 & Edit a row and its application audit log together & F1 & MODIFIED (log is irrelevant to the anchored leaf)\\\hline
+A4 & Insert a row by direct SQL & F2 & UNANCHORED (needs CDC)\\\hline
+A5 & Disable the adapter or CDC for a period & F3 & SILENT alert; high-water-mark gap\\\hline
+A6 & Withhold a subset of transactions from the plug-in & F3 & Replica rows without commitments\\\hline
+A7 & Alter the plug-in's stored leaf, chain value or proof & F1 & Proof fails against anchored root\\\hline
+A8 & Replay an old commit request & Integrity & Idempotency key rejects duplicate\\\hline
+A9 & Forge or alter a receipt QR payload & F5 & Signature or proof check fails\\\hline
+A10 & Guess SMS codes from one or many numbers & F5 & Throttle and lockout\\\hline
+A11 & Rewrite anchored history in the backend under test & F1 & B0 fails if operator malicious; B1, B2 per Section~\ref{sec:eval}\\\hline
+A12 & Enter a fabricated transaction through the legitimate path & F4 & Anomaly score; member receipt check\\\hline
+A13 & Back-date an entry by editing its business timestamp & F1/F4 & Modified leaf; timestamp-gap feature\\\hline
+A14 & Stealth variants of A12 below thresholds & F4 & Stealth curve (expected to degrade)\\\hline
+\end{tabularx}
+\end{table}
+
+\chapter{Anomaly Detection Features}\label{app:features}
+\begin{table}[htbp]
+\caption{Features per officer per day}
+\small\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|Y|Y|}\hline
+\textbf{Feature} & \textbf{Fraud signal}\\\hline
+Counts of creates, amendments, reversals & Bursts of amendments or reversals\\\hline
+Share of entries outside working hours & After-hours skimming or edits\\\hline
+Mean gap between entry and business timestamp & Back-dated entries\\\hline
+Share of round-number amounts & Fabricated amounts\\\hline
+Share of disbursements to accounts younger than a set number of days & Ghost members, fictitious loans\\\hline
+Reversals divided by creates & Lapping, concealment\\\hline
+Entropy of accounts touched & Repeated focus on a few accounts\\\hline
+Distance from the officer's own 30-day baseline & Change in behaviour\\\hline
+\end{tabularx}
+\end{table}
+\end{document}
